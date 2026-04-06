@@ -1,0 +1,467 @@
+{{define "artistDetail"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Name}} - Groupie Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #629dd8;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .back-button:hover {
+            background: #2980b9;
+            transform: translateX(-5px);
+        }
+        
+        .back-button::before {
+            content: "←";
+            margin-right: 8px;
+            font-size: 1.2em;
+        }
+        
+        .page-title {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 2.5em;
+            text-align: center;
+            flex-grow: 1;
+        }
+        
+        .artist-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .artist-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .artist-image-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .artist-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .artist-basic-info {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .info-card h2 {
+            color: #3498db;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .members-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .member-card {
+            background: #e8f4fc;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .member-card::before {
+            content: "👤";
+        }
+        
+        .member-card:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .list-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .list-item {
+            background: #e8f6f3;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+        
+        .list-item:hover {
+            background: #1abc9c;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .location-item {
+            background: #fff9e6;
+        }
+        
+        .date-item {
+            background: #ffe6e6;
+        }
+        
+        .relations-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .relations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .relation-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #1abc9c;
+            transition: all 0.3s;
+        }
+        
+        .relation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .relation-location {
+            font-size: 1.2em;
+            color: #16a085;
+            margin: 0 0 10px 0;
+            font-weight: bold;
+        }
+        
+        .relation-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .date-badge {
+            background: #d5f4f1;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            color: #0e6655;
+            transition: all 0.3s;
+        }
+        
+        .date-badge:hover {
+            background: #1abc9c;
+            color: white;
+        }
+        
+        .statistics {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3498db;
+            display: block;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .icon-large {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+            font-style: italic;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .section-divider {
+            height: 3px;
+            background: linear-gradient(to right, #3498db, #1abc9c);
+            margin: 30px 0;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header с кнопкой назад -->
+        <div class="header">
+            <a href="/" class="back-button">Back to Artists</a>
+            <h1 class="page-title">{{.Name}}</h1>
+            <div style="width: 140px;"></div> <!-- Для симметрии -->
+        </div>
+        
+        <!-- Основная информация -->
+        <div class="artist-content">
+            <!-- Левая колонка: изображение -->
+            <div class="artist-image-section">
+                <img src="{{.ImageURL}}" alt="{{.Name}}" class="artist-image"
+                     onerror="this.src='https://via.placeholder.com/400x400?text=Artist+Image'">
+                <div class="statistics">
+                    <div class="stat-item">
+                        <span class="stat-number">{{len .Members}}</span>
+                        <span class="stat-label">Members</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{len .Locations}}</span>
+                        <span class="stat-label">Locations</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">{{len .ConcertDates}}</span>
+                        <span class="stat-label">Concerts</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Правая колонка: базовая информация -->
+            <div class="artist-basic-info">
+                <h2>🎤 Artist Information</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <p><strong>🎵 Founded:</strong> {{.CreationYear}}</p>
+                        <p><strong>💿 First Album:</strong> {{.FirstAlbum}}</p>
+                    </div>
+                    <div>
+                        <p><strong>🎭 ID:</strong> {{.Id}}</p>
+                        <p><strong>📊 Tour Locations:</strong> {{len .Relations}}</p>
+                    </div>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <!-- Полный список участников -->
+                <h2><span class="icon-large">👥</span> All Members</h2>
+                <div class="members-container">
+                    {{if .Members}}
+                        {{range .Members}}
+                        <div class="member-card">{{.}}</div>
+                        {{end}}
+                    {{else}}
+                        <div class="empty-state">No members information available</div>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Все локации -->
+        <div class="info-grid">
+            <div class="info-card">
+                <h2><span class="icon-large">📍</span> All Concert Locations</h2>
+                <div class="list-container">
+                    {{if .Locations}}
+                        {{range .Locations}}
+                        <div class="list-item location-item">{{.}}</div>
+                        {{end}}
+                    {{else}}
+                        <div class="empty-state">No concert locations available</div>
+                    {{end}}
+                </div>
+            </div>
+            
+            <!-- Все даты концертов -->
+            <div class="info-card">
+                <h2><span class="icon-large">📅</span> All Concert Dates</h2>
+                <div class="list-container">
+                    {{if .ConcertDates}}
+                        {{range .ConcertDates}}
+                        <div class="list-item date-item">{{.}}</div>
+                        {{end}}
+                    {{else}}
+                        <div class="empty-state">No concert dates scheduled</div>
+                    {{end}}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Relations: Полное расписание тура -->
+        <div class="relations-container">
+            <h2><span class="icon-large">🎵</span> Complete Tour Schedule</h2>
+            <p style="color: #7f8c8d; margin-bottom: 20px;">Detailed information about concert dates at each location</p>
+            
+            <div class="relations-grid">
+                {{if .Relations}}
+                    {{range $location, $dates := .Relations}}
+                    <div class="relation-card">
+                        <h3 class="relation-location">📍 {{$location}}</h3>
+                        <div class="relation-dates">
+                            {{range $dates}}
+                            <span class="date-badge">{{.}}</span>
+                            {{end}}
+                        </div>
+                        <p style="margin-top: 10px; color: #7f8c8d; font-size: 0.9em;">
+                            {{len $dates}} concert{{if ne (len $dates) 1}}s{{end}} scheduled
+                        </p>
+                    </div>
+                    {{end}}
+                {{else}}
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        No tour schedule information available
+                    </div>
+                {{end}}
+            </div>
+        </div>
+        
+        <!-- Футер -->
+        <div class="header" style="margin-top: 30px; text-align: center;">
+            <a href="/" class="back-button">Back to All Artists</a>
+            <div style="color: #7f8c8d; font-size: 0.9em;">
+                Artist ID: {{.Id}} • Data loaded from Groupie Trackers API
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработка ошибок изображения
+            const artistImage = document.querySelector('.artist-image');
+            if (artistImage) {
+                artistImage.addEventListener('error', function() {
+                    this.src = 'https://via.placeholder.com/400x400?text=Artist+Image+Not+Found';
+                });
+            }
+            
+            // Плавная прокрутка для внутренних ссылок (если будут)
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId !== '#') {
+                        const targetElement = document.querySelector(targetId);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        }
+                    }
+                });
+            });
+            
+            // Добавляем атрибут title для списков с большим количеством элементов
+            document.querySelectorAll('.list-container, .members-container, .relation-dates').forEach(container => {
+                const items = container.children;
+                if (items.length > 10) {
+                    container.setAttribute('title', `${items.length} items total`);
+                }
+            });
+            
+            // Анимация при загрузке страницы
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+{{end}}
